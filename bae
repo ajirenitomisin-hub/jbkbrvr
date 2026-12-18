@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bae’s Birthday Countdown</title>
+<style>
+:root{--night:#1d0b1f;--rose:#ff5c8a;--blush:#ffd9e3;--gold:#ffc46b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{display:grid;place-items:center;overflow:hidden;color:var(--blush);font-family:Georgia,"Times New Roman",serif;
+ background:radial-gradient(circle at 50% 30%,#4a1239,var(--night) 70%)}
+main{position:relative;z-index:1;width:100%;max-width:520px;padding:24px;text-align:center}
+.stage{position:relative;width:120px;height:120px;margin:0 auto 12px;display:grid;place-items:center}
+.heart{font-size:72px;line-height:1;animation:beat 1.3s infinite;filter:drop-shadow(0 0 18px var(--rose))}
+.ring{position:absolute;inset:10px;border:2px solid var(--rose);border-radius:50%;opacity:0;animation:ring 2.6s infinite}
+.ring:nth-child(2){animation-delay:1.3s}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.22)}28%{transform:scale(1)}42%{transform:scale(1.15)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+h1{margin:0 0 6px;font-size:clamp(24px,6.5vw,36px);font-weight:400;font-style:italic}
+.sub{margin:0 0 30px;color:var(--gold);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.unit{padding:14px 2px 12px;border-left:1px solid rgba(255,217,227,.25)}
+.unit:first-child{border-left:0}
+.num{display:block;font-size:clamp(34px,11vw,64px);line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.num.tick{animation:drop .4s ease-out}
+@keyframes drop{0%{transform:translateY(-35%);opacity:0}100%{transform:none;opacity:1}}
+.lbl{font-size:14px;opacity:.75}
+.fl{position:fixed;bottom:-50px;pointer-events:none;animation:rise linear forwards}
+@keyframes rise{100%{transform:translateY(-115vh) rotate(35deg);opacity:0}}
+body.bday .grid{display:none}
+body.bday h1{font-size:clamp(34px,10vw,56px);font-style:normal;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.heart,.ring,.num.tick,.fl{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" aria-hidden="true"><span class="ring"></span><span class="ring"></span><span class="heart">❤️</span></div>
+  <h1 id="title">Counting down to Bae’s birthday</h1>
+  <p class="sub" id="date"></p>
+  <div class="grid" role="timer" aria-live="off">
+    <div class="unit"><span class="num" id="d">00</span><span class="lbl">days</span></div>
+    <div class="unit"><span class="num" id="h">00</span><span class="lbl">hours</span></div>
+    <div class="unit"><span class="num" id="m">00</span><span class="lbl">minutes</span></div>
+    <div class="unit"><span class="num" id="s">00</span><span class="lbl">seconds</span></div>
+  </div>
+</main>
+<script>
+const NAME = "Bae";          // change the name here
+const MONTH = 11, DAY = 30;  // month is 0-based: 11 = December
+const $ = id => document.getElementById(id), last = {};
+
+function nextBirthday(now){
+  const t = new Date(now.getFullYear(), MONTH, DAY);
+  if (now - t >= 864e5) t.setFullYear(t.getFullYear() + 1);
+  return t;
+}
+function put(id, v){
+  const e = $(id); v = String(v).padStart(2, "0");
+  if (last[id] === v) return;
+  e.textContent = v; last[id] = v;
+  e.classList.remove("tick"); void e.offsetWidth; e.classList.add("tick");
+}
+function tick(){
+  const now = new Date(), t = nextBirthday(now), diff = t - now;
+  $("date").textContent = t.toLocaleDateString(undefined, {day:"numeric", month:"long", year:"numeric"});
+  const bday = diff <= 0 && -diff < 864e5;
+  document.body.classList.toggle("bday", bday);
+  $("title").textContent = bday ? "Happy birthday, " + NAME + "!" : "Counting down to " + NAME + "’s birthday";
+  if (bday) return;
+  const s = Math.floor(diff / 1000);
+  put("d", Math.floor(s / 86400)); put("h", Math.floor(s / 3600) % 24);
+  put("m", Math.floor(s / 60) % 60); put("s", s % 60);
+}
+function float(){
+  const e = document.createElement("span"), icons = ["💖","💗","💕","✨","🎈"];
+  e.className = "fl"; e.textContent = icons[Math.floor(Math.random() * icons.length)];
+  e.style.left = Math.random() * 95 + "vw";
+  e.style.fontSize = 16 + Math.random() * 24 + "px";
+  e.style.animationDuration = 5 + Math.random() * 5 + "s";
+  document.body.appendChild(e);
+  e.addEventListener("animationend", () => e.remove());
+}
+tick(); setInterval(tick, 1000);
+setInterval(() => float(), 600);
+setInterval(() => document.body.classList.contains("bday") && float(), 150);
+</script>
+</body>
+</html>
